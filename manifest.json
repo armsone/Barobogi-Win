@@ -1,0 +1,56 @@
+{
+  "manifest_version": 3,
+  "name": "바로보기 웹 번역",
+  "short_name": "바로보기",
+  "description": "이미지 속 영어·한국어·일본어(세로쓰기 포함)·중국어 간체 글자를 자동으로 이 PC 안에서 인식·번역해 그 자리에 보여 줍니다. 번역할 내용은 서버로 보내지 않습니다.",
+  "version": "0.4.1",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "바로보기 웹 번역",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "activeTab",
+    "scripting",
+    "offscreen"
+  ],
+  "host_permissions": [
+    "https://api.exchangerate.dev/v1/latest*",
+    "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@*",
+    "https://latest.currency-api.pages.dev/v1/currencies/*"
+  ],
+  "optional_host_permissions": [
+    "<all_urls>",
+    "https://huggingface.co/*",
+    "https://*.hf.co/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "fonts/*.ttf"
+      ],
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ]
+    }
+  ]
+}

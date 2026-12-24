@@ -1,0 +1,9 @@
+이 폴더의 *.traineddata.gz 파일은 npm의 @tesseract.js-data/<언어> 패키지(tesseract.js 프로젝트가
+공식 배포하는, Tesseract OCR(tessdata_best 계열) 학습 데이터의 미러)에서 내려받았습니다.
+
+원본 데이터: https://github.com/tesseract-ocr/tessdata_best (Apache License 2.0)
+배포 패키지: https://www.npmjs.com/package/@tesseract.js-data/eng (그 외 jpn, jpn_vert, chi_sim, kor 동일 배포자)
+확인한 패키지 버전: 1.0.0 (내부 디렉터리 이름 4.0.0_best_int)
+
+파일을 수정하지 않고 그대로 포함했습니다. Apache License 2.0 전문은
+https://www.apache.org/licenses/LICENSE-2.0 에서 확인할 수 있습니다.
