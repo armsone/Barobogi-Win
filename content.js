@@ -587,7 +587,6 @@
         } else if (record.fxAnnotated || value === record.translated) {
           clearRecordFxCleanup(record);
           node.nodeValue = record.original;
-          record.renderedValue = node.nodeValue;
           source = record.original;
         } else if (value !== record.original) {
           clearRecordFxCleanup(record);
@@ -1806,7 +1805,6 @@
     const sx = scrollX, sy = scrollY;
     const viewport = { w: innerWidth, h: innerHeight };
     ocrInFlight = true;
-    const pendingRenders = new Map();
     commitAction(action);
     try {
       const decoded = await Promise.all(candidates.map((c) =>
@@ -1834,15 +1832,12 @@
       const pageHint = pageLangHint();
       const rendered = new Set();
       const renderPartial = (image) => {
-        if (!image || rendered.has(image.k) || pendingRenders.has(image.k) || !stillCurrent(pageGen) || scrollGen !== state.scrollGen || scrollX !== sx || scrollY !== sy) return;
+        if (!image || rendered.has(image.k) || !stillCurrent(pageGen) || scrollGen !== state.scrollGen || scrollX !== sx || scrollY !== sy) return;
         const index = Number(String(image.k).slice(1));
         const candidate = candidates[index];
         if (!candidate || `i${index}` !== image.k || !candidateUnchanged(candidate)) return;
-        const work = renderImage(candidate, withoutImageNames(candidate.img, image.items), image.langs).then(() => {
-          if (stillCurrent(pageGen) && scrollGen === state.scrollGen && imageRecords.get(candidate.img)?.done) rendered.add(image.k);
-        }).catch(() => { /* Final response retries this region; never claim it was rendered. */ })
-          .finally(() => { pendingRenders.delete(image.k); });
-        pendingRenders.set(image.k, work);
+        rendered.add(image.k);
+        renderImage(candidate, withoutImageNames(candidate.img, image.items), image.langs).catch(() => { rendered.delete(image.k); });
       };
       const response = await streamRequest({ cmd: "ocr", captureId: capture.captureId, target: state.target, source: state.source,
                                     ocrLang: state.ocrLang, viewport, regions, ...(pageHint ? { hint: pageHint } : {}),
@@ -1852,8 +1847,6 @@
       if (response.missing && response.missing.length) state.warning = `번역 엔진 준비 필요: ${response.missing.join(", ")}`;
       if (response.warning) state.warning = response.warning;
       markStage(action, "render");
-      await Promise.all(pendingRenders.values());
-      if (!stillCurrent(pageGen) || scrollGen !== state.scrollGen || scrollX !== sx || scrollY !== sy) return;
       for (const image of response.images) {
         if (rendered.has(image.k)) continue;
         if (pageGen !== state.pageGen || scrollGen !== state.scrollGen) break;
@@ -1866,7 +1859,6 @@
       const finalInventory = imageInventory();
       updateInventory(inventory, { images: finalInventory.images, imageSentences: finalInventory.imageSentences });
     } finally {
-      await Promise.all(pendingRenders.values());
       ocrInFlight = false;
     }
   }
